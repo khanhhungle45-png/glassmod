@@ -20,13 +20,13 @@ public class GlassTitleScreen extends Screen {
 
         addRenderableWidget(new GlassButton(x, y, w, h,
                 Component.translatable("menu.singleplayer"),
-                b -> mc.setScreen(new SelectWorldScreen(this))));
+                b -> mc.setScreenAndShow(new SelectWorldScreen(this))));
         addRenderableWidget(new GlassButton(x, y + 30, w, h,
                 Component.translatable("menu.multiplayer"),
-                b -> mc.setScreen(new JoinMultiplayerScreen(this))));
+                b -> mc.setScreenAndShow(new JoinMultiplayerScreen(this))));
         addRenderableWidget(new GlassButton(x, y + 60, w, h,
                 Component.translatable("menu.options"),
-                b -> mc.setScreen(new OptionsScreen(this, mc.options))));
+                b -> mc.setScreenAndShow(new OptionsScreen(this, mc.options))));
         addRenderableWidget(new GlassButton(x, y + 90, w, h,
                 Component.translatable("menu.quit"),
                 b -> mc.stop()));
