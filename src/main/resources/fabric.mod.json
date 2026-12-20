@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "glassmod",
+  "version": "${version}",
+  "name": "Glass GUI",
+  "description": "Giao dien kieu Liquid Glass: nut, o chu va menu chinh.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.glassmod.GlassModClient"]
+  },
+  "mixins": [
+    { "config": "glassmod.client.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
