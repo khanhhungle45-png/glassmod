@@ -12,7 +12,30 @@ public final class Glass {
         return r - (int) Math.round(Math.sqrt(r * r - dy * dy));
     }
 
-    /** Hop bo goc dac (mau ARGB). */
+    private static int lerp(int a, int b, float t) {
+        return (int) (a + (b - a) * t);
+    }
+
+    private static int lerpRgb(int c1, int c2, float t) {
+        int r = lerp((c1 >> 16) & 255, (c2 >> 16) & 255, t);
+        int g = lerp((c1 >> 8) & 255, (c2 >> 8) & 255, t);
+        int b = lerp(c1 & 255, c2 & 255, t);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    /** Hop bo goc, do trong suot chuyen dan tu aTop (tren) xuong aBot (duoi). */
+    public static void roundedFillV(GuiGraphicsExtractor g, int x, int y, int w, int h, int r,
+                                    int rgb, int aTop, int aBot) {
+        r = Math.min(r, Math.min(w, h) / 2);
+        for (int i = 0; i < h; i++) {
+            float t = h <= 1 ? 0f : i / (float) (h - 1);
+            int a = Math.max(0, Math.min(255, lerp(aTop, aBot, t)));
+            int in = inset(i, h, r);
+            g.fill(x + in, y + i, x + w - in, y + i + 1, (a << 24) | (rgb & 0xFFFFFF));
+        }
+    }
+
+    /** Hop bo goc dac (ARGB). */
     public static void roundedFill(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int color) {
         r = Math.min(r, Math.min(w, h) / 2);
         for (int i = 0; i < h; i++) {
@@ -21,11 +44,14 @@ public final class Glass {
         }
     }
 
-    /** Vien bo goc 1px: nua tren sang, nua duoi toi. */
-    public static void roundedBorder(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int light, int dark) {
+    /** Vien bo goc 1px, do sang giam dan tu tren xuong duoi. */
+    public static void roundedBorderV(GuiGraphicsExtractor g, int x, int y, int w, int h, int r,
+                                      int rgb, int aTop, int aBot) {
         r = Math.min(r, Math.min(w, h) / 2);
         for (int i = 0; i < h; i++) {
-            int c = i < h / 2 ? light : dark;
+            float t = h <= 1 ? 0f : i / (float) (h - 1);
+            int a = Math.max(0, Math.min(255, lerp(aTop, aBot, t)));
+            int c = (a << 24) | (rgb & 0xFFFFFF);
             int in = inset(i, h, r);
             if (i == 0 || i == h - 1) {
                 g.fill(x + in, y + i, x + w - in, y + i + 1, c);
@@ -38,14 +64,15 @@ public final class Glass {
         }
     }
 
-    /** Mot tam kinh hoan chinh; amount 0..1 la do sang khi hover/focus. */
+    /** Mot tam kinh trong: amount 0..1 la do sang/xanh khi hover hoac focus. */
     public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, float amount) {
-        int fillA = (int) (0x28 + 0x30 * amount);
-        roundedFill(g, x, y, w, h, r, (fillA << 24) | 0xFFFFFF);
-        roundedFill(g, x + 2, y + 1, w - 4, Math.max(2, h / 3), Math.max(1, r - 2),
-                ((int) (0x14 + 0x18 * amount) << 24) | 0xFFFFFF);
-        int light = ((int) (0x90 + 0x60 * amount) << 24) | 0xFFFFFF;
-        int dark = ((int) (0x30 + 0x30 * amount) << 24) | 0xFFFFFF;
-        roundedBorder(g, x, y, w, h, r, light, dark);
+        int tint = lerpRgb(0xE6F2FF, 0x9ECCFF, amount);
+        // than kinh: trong o duoi, dac hon o tren
+        roundedFillV(g, x, y, w, h, r, tint, lerp(76, 135, amount), lerp(26, 72, amount));
+        // vet sang phan chieu o nua tren
+        roundedFillV(g, x + 2, y + 1, w - 4, Math.max(2, (int) (h * 0.45f)), Math.max(1, r - 2),
+                0xFFFFFF, lerp(70, 100, amount), 0);
+        // vien sang
+        roundedBorderV(g, x, y, w, h, r, 0xFFFFFF, lerp(242, 255, amount), lerp(100, 165, amount));
     }
 }
