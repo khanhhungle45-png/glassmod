@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public class MinecraftMixin {
     // Thay menu chinh goc bang menu kinh. Neu 26.3 doi ten/chu ky setScreen
     // (vi du setScreenAndShow), sua ten method o day.
-    @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = {"setScreenAndShow", "setScreen"}, at = @At("HEAD"), argsOnly = true)
     private Screen glassmod$replaceTitle(Screen screen) {
         return screen instanceof TitleScreen ? new GlassTitleScreen() : screen;
     }
